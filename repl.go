@@ -53,6 +53,9 @@ func startRepl() {
 	for {
 		fmt.Print("Pokedex > ")
 		if !scanner.Scan() {
+			if err := scanner.Err(); err != nil {
+				fmt.Fprintln(os.Stderr, "Error reading input:", err)
+			}
 			return
 		}
 		input := scanner.Text()
