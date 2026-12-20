@@ -28,6 +28,6 @@ func displayLocationAreas(cfg *config, pageURL string) error {
 	return nil
 }
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, args ...string) error {
 	return displayLocationAreas(cfg, cfg.nextLocationURL)
 }
