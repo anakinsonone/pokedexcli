@@ -8,6 +8,10 @@ import (
 	"strings"
 )
 
+type config struct {
+	commands map[string]cliCommand
+}
+
 func cleanInput(text string) []string {
 	cleaned := strings.ToLower(text)
 	return strings.Fields(cleaned)
@@ -16,38 +20,21 @@ func cleanInput(text string) []string {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
-}
-
-var availableCommands map[string]cliCommand
-
-func init() {
-	availableCommands = map[string]cliCommand{
-		"exit": {
-			name:        "exit",
-			description: "Exit the Pokedex",
-			callback:    commandExit,
-		},
-		"help": {
-			name:        "help",
-			description: "Displays a help message",
-			callback:    commandHelp,
-		},
-	}
+	callback    func(*config) error
 }
 
 // commandNames returns the registered command names in a stable order so
 // output (like the help text) is deterministic.
-func commandNames() []string {
-	names := make([]string, 0, len(availableCommands))
-	for name := range availableCommands {
+func (cfg *config) commandNames() []string {
+	names := make([]string, 0, len(cfg.commands))
+	for name := range cfg.commands {
 		names = append(names, name)
 	}
 	sort.Strings(names)
 	return names
 }
 
-func startRepl() {
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
@@ -64,13 +51,13 @@ func startRepl() {
 			continue
 		}
 
-		command, ok := availableCommands[cleaned[0]]
+		command, ok := cfg.commands[cleaned[0]]
 		if !ok {
 			fmt.Println("Unknown command")
 			continue
 		}
 
-		if err := command.callback(); err != nil {
+		if err := command.callback(cfg); err != nil {
 			fmt.Println(err)
 		}
 	}
