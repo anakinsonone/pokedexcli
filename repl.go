@@ -6,12 +6,15 @@ import (
 	"os"
 	"sort"
 	"strings"
+
+	"github.com/anakinsonone/pokedexcli/internal/pokeapi"
 )
 
 type config struct {
 	commands        map[string]cliCommand
 	nextLocationURL string
 	prevLocationURL string
+	pokedex         map[string]pokeapi.Pokemon
 }
 
 func cleanInput(text string) []string {

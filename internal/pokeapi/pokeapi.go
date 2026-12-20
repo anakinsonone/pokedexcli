@@ -11,8 +11,32 @@ import (
 )
 
 const baseLocationAreaURL = "https://pokeapi.co/api/v2/location-area/"
+const basePokemonURL = "https://pokeapi.co/api/v2/pokemon/"
 
 var cache = pokecache.NewCache(5 * time.Minute)
+
+type Pokemon struct {
+	Name           string        `json:"name"`
+	BaseExperience int           `json:"base_experience"`
+	Height         int           `json:"height"`
+	Weight         int           `json:"weight"`
+	Stats          []PokemonStat `json:"stats"`
+	Types          []PokemonType `json:"types"`
+}
+
+type PokemonStat struct {
+	BaseStat int `json:"base_stat"`
+	Stat     struct {
+		Name string `json:"name"`
+	} `json:"stat"`
+}
+
+type PokemonType struct {
+	Slot int `json:"slot"`
+	Type struct {
+		Name string `json:"name"`
+	} `json:"type"`
+}
 
 type LocationAreaResponse struct {
 	Count    int     `json:"count"`
@@ -89,6 +113,15 @@ func GetLocationArea(name string) (LocationAreaDetails, error) {
 	var data LocationAreaDetails
 	if err := getJSON(baseLocationAreaURL+name, &data); err != nil {
 		return LocationAreaDetails{}, err
+	}
+	return data, nil
+}
+
+// GetPokemon fetches information about a Pokemon by name or id.
+func GetPokemon(name string) (Pokemon, error) {
+	var data Pokemon
+	if err := getJSON(basePokemonURL+name, &data); err != nil {
+		return Pokemon{}, err
 	}
 	return data, nil
 }
