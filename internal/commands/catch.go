@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"fmt"
@@ -7,7 +7,7 @@ import (
 	"github.com/anakinsonone/pokedexcli/internal/pokeapi"
 )
 
-func commandCatch(cfg *config, args ...string) error {
+func commandCatch(cfg *Config, args ...string) error {
 	if len(args) == 0 {
 		return fmt.Errorf("catch requires a pokemon name")
 	}
@@ -25,10 +25,10 @@ func commandCatch(cfg *config, args ...string) error {
 	chance := 1.0 / (1.0 + float64(pokemon.BaseExperience)/50.0)
 	if rand.Float64() < chance {
 		fmt.Printf("%s was caught!\n", pokemon.Name)
-		if cfg.pokedex == nil {
-			cfg.pokedex = make(map[string]pokeapi.Pokemon)
+		if cfg.Pokedex == nil {
+			cfg.Pokedex = make(map[string]pokeapi.Pokemon)
 		}
-		cfg.pokedex[pokemon.Name] = pokemon
+		cfg.Pokedex[pokemon.Name] = pokemon
 	} else {
 		fmt.Printf("%s escaped!\n", pokemon.Name)
 	}

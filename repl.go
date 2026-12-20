@@ -4,42 +4,17 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"sort"
 	"strings"
 
-	"github.com/anakinsonone/pokedexcli/internal/pokeapi"
+	"github.com/anakinsonone/pokedexcli/internal/commands"
 )
-
-type config struct {
-	commands        map[string]cliCommand
-	nextLocationURL string
-	prevLocationURL string
-	pokedex         map[string]pokeapi.Pokemon
-}
 
 func cleanInput(text string) []string {
 	cleaned := strings.ToLower(text)
 	return strings.Fields(cleaned)
 }
 
-type cliCommand struct {
-	name        string
-	description string
-	callback    func(*config, ...string) error
-}
-
-// commandNames returns the registered command names in a stable order so
-// output (like the help text) is deterministic.
-func (cfg *config) commandNames() []string {
-	names := make([]string, 0, len(cfg.commands))
-	for name := range cfg.commands {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	return names
-}
-
-func startRepl(cfg *config) {
+func startRepl(cfg *commands.Config) {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
@@ -56,13 +31,13 @@ func startRepl(cfg *config) {
 			continue
 		}
 
-		command, ok := cfg.commands[cleaned[0]]
+		command, ok := cfg.Commands[cleaned[0]]
 		if !ok {
 			fmt.Println("Unknown command")
 			continue
 		}
 
-		if err := command.callback(cfg, cleaned[1:]...); err != nil {
+		if err := command.Callback(cfg, cleaned[1:]...); err != nil {
 			fmt.Println(err)
 		}
 	}

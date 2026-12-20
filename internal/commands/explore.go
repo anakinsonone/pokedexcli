@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"fmt"
@@ -6,7 +6,7 @@ import (
 	"github.com/anakinsonone/pokedexcli/internal/pokeapi"
 )
 
-func commandExplore(cfg *config, args ...string) error {
+func commandExplore(cfg *Config, args ...string) error {
 	if len(args) == 0 {
 		return fmt.Errorf("explore requires a location area name")
 	}

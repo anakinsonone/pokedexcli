@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"fmt"
@@ -13,14 +13,14 @@ func stringValue(s *string) string {
 	return *s
 }
 
-func displayLocationAreas(cfg *config, pageURL string) error {
+func displayLocationAreas(cfg *Config, pageURL string) error {
 	data, err := pokeapi.GetLocationAreas(pageURL)
 	if err != nil {
 		return err
 	}
 
-	cfg.nextLocationURL = stringValue(data.Next)
-	cfg.prevLocationURL = stringValue(data.Previous)
+	cfg.NextLocationURL = stringValue(data.Next)
+	cfg.PrevLocationURL = stringValue(data.Previous)
 
 	for _, area := range data.Results {
 		fmt.Println(area.Name)
@@ -28,6 +28,6 @@ func displayLocationAreas(cfg *config, pageURL string) error {
 	return nil
 }
 
-func commandMap(cfg *config, args ...string) error {
-	return displayLocationAreas(cfg, cfg.nextLocationURL)
+func commandMap(cfg *Config, args ...string) error {
+	return displayLocationAreas(cfg, cfg.NextLocationURL)
 }

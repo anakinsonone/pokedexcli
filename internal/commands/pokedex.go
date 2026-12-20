@@ -1,15 +1,15 @@
-package main
+package commands
 
 import (
 	"fmt"
 	"sort"
 )
 
-func commandPokedex(cfg *config, args ...string) error {
+func commandPokedex(cfg *Config, args ...string) error {
 	fmt.Println("Your Pokedex:")
 
-	names := make([]string, 0, len(cfg.pokedex))
-	for name := range cfg.pokedex {
+	names := make([]string, 0, len(cfg.Pokedex))
+	for name := range cfg.Pokedex {
 		names = append(names, name)
 	}
 	sort.Strings(names)

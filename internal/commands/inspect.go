@@ -1,13 +1,13 @@
-package main
+package commands
 
 import "fmt"
 
-func commandInspect(cfg *config, args ...string) error {
+func commandInspect(cfg *Config, args ...string) error {
 	if len(args) == 0 {
 		return fmt.Errorf("inspect requires a pokemon name")
 	}
 
-	pokemon, ok := cfg.pokedex[args[0]]
+	pokemon, ok := cfg.Pokedex[args[0]]
 	if !ok {
 		fmt.Println("you have not caught that pokemon")
 		return nil
