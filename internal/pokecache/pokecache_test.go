@@ -3,10 +3,11 @@ package pokecache
 import (
 	"bytes"
 	"testing"
+	"time"
 )
 
 func TestAddAndGet(t *testing.T) {
-	cache := NewCache()
+	cache := NewCache(time.Minute)
 
 	val := []byte("hello")
 	cache.Add("greeting", val)
@@ -21,7 +22,7 @@ func TestAddAndGet(t *testing.T) {
 }
 
 func TestGetMissingKey(t *testing.T) {
-	cache := NewCache()
+	cache := NewCache(time.Minute)
 
 	got, ok := cache.Get("does-not-exist")
 	if ok {
@@ -33,7 +34,7 @@ func TestGetMissingKey(t *testing.T) {
 }
 
 func TestAddReplacesExistingValue(t *testing.T) {
-	cache := NewCache()
+	cache := NewCache(time.Minute)
 
 	cache.Add("key", []byte("old"))
 	cache.Add("key", []byte("new"))
@@ -48,7 +49,7 @@ func TestAddReplacesExistingValue(t *testing.T) {
 }
 
 func TestDistinctKeysDoNotOverwriteEachOther(t *testing.T) {
-	cache := NewCache()
+	cache := NewCache(time.Minute)
 
 	cache.Add("one", []byte("1"))
 	cache.Add("two", []byte("2"))
@@ -68,5 +69,68 @@ func TestDistinctKeysDoNotOverwriteEachOther(t *testing.T) {
 		if !bytes.Equal(got, expected) {
 			t.Errorf("Get(%q) = %q, want %q", key, got, expected)
 		}
+	}
+}
+
+func TestFreshEntryStaysAvailable(t *testing.T) {
+	interval := 50 * time.Millisecond
+	cache := NewCache(interval)
+
+	cache.Add("fresh", []byte("still here"))
+	// Wait across a tick without exceeding the entry's max age.
+	time.Sleep(interval / 2)
+
+	got, ok := cache.Get("fresh")
+	if !ok {
+		t.Fatal("expected fresh entry to still be available")
+	}
+	if !bytes.Equal(got, []byte("still here")) {
+		t.Errorf("Get(fresh) = %q, want %q", got, "still here")
+	}
+}
+
+func TestOldEntryIsEventuallyRemoved(t *testing.T) {
+	interval := 20 * time.Millisecond
+	cache := NewCache(interval)
+
+	cache.Add("old", []byte("expired"))
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		if _, ok := cache.Get("old"); !ok {
+			return // reaped as expected
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("expected old entry to be reaped, but it is still present")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
+
+func TestReapOnlyRemovesExpiredEntries(t *testing.T) {
+	interval := 40 * time.Millisecond
+	cache := NewCache(interval)
+
+	cache.Add("stale", []byte("old"))
+	time.Sleep(interval + 5*time.Millisecond)
+	cache.Add("fresh", []byte("new"))
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		if _, ok := cache.Get("stale"); !ok {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("expected stale entry to be reaped")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+
+	got, ok := cache.Get("fresh")
+	if !ok {
+		t.Fatal("expected fresh entry to remain available")
+	}
+	if !bytes.Equal(got, []byte("new")) {
+		t.Errorf("Get(fresh) = %q, want %q", got, "new")
 	}
 }
