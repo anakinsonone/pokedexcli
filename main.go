@@ -13,6 +13,16 @@ func main() {
 				description: "Displays a help message",
 				callback:    commandHelp,
 			},
+			"map": {
+				name:        "map",
+				description: "Displays the names of 20 location areas",
+				callback:    commandMap,
+			},
+			"mapb": {
+				name:        "mapb",
+				description: "Displays the previous 20 location areas",
+				callback:    commandMapb,
+			},
 		},
 	}
 	startRepl(cfg)

@@ -9,7 +9,9 @@ import (
 )
 
 type config struct {
-	commands map[string]cliCommand
+	commands        map[string]cliCommand
+	nextLocationURL string
+	prevLocationURL string
 }
 
 func cleanInput(text string) []string {
